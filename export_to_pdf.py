@@ -1,12 +1,11 @@
 """
-将 main.html 导出为 PDF 作品集的脚本
+将 index.html 导出为 PDF 作品集的脚本
 使用 Playwright 来渲染网页并导出为 PDF
 """
 
 import asyncio
 from pathlib import Path
 from playwright.async_api import async_playwright
-import os
 
 
 async def export_html_to_pdf():
@@ -14,7 +13,7 @@ async def export_html_to_pdf():
     
     # 获取当前脚本所在目录
     script_dir = Path(__file__).parent.absolute()
-    html_file = script_dir / "main.html"
+    html_file = script_dir / "index.html"
     output_pdf = script_dir / "portfolio.pdf"
     
     # 检查 HTML 文件是否存在
@@ -30,17 +29,19 @@ async def export_html_to_pdf():
         
         # 创建新页面
         page = await browser.new_page()
+        await page.emulate_media(media="print", color_scheme="light", reduced_motion="reduce")
         
         # 将 HTML 文件路径转换为 file:// URL
         html_path = html_file.as_uri()
         
         print(f"正在加载页面: {html_path}")
         
-        # 加载 HTML 文件
-        await page.goto(html_path, wait_until="networkidle")
-        
-        # 等待页面完全加载（包括图片和样式）
-        await page.wait_for_timeout(2000)  # 等待 2 秒确保所有资源加载完成
+        # 打印前主动加载屏幕外的图片，并等待图片和字体完成加载。
+        await page.goto(html_path, wait_until="domcontentloaded")
+        # 打印时展开摘要和奖项，并主动加载屏幕外的图片。
+        await page.evaluate("() => { document.querySelectorAll('details').forEach(d => d.open = true); for (const img of document.images) img.loading = 'eager'; }")
+        await page.wait_for_function("Array.from(document.images).every(img => img.complete)")
+        await page.evaluate("document.fonts.ready")
         
         # 设置 PDF 选项
         pdf_options = {

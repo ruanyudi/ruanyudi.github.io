@@ -1,12 +1,10 @@
 """
-将 main.html 导出为 PDF 作品集的脚本（使用 WeasyPrint）
+将 index.html 导出为 PDF 作品集的脚本（使用 WeasyPrint）
 如果 playwright 安装有问题，可以使用这个版本
 """
 
 from pathlib import Path
 from weasyprint import HTML, CSS
-from urllib.parse import urljoin, urlparse
-import os
 
 
 def export_html_to_pdf():
@@ -14,7 +12,7 @@ def export_html_to_pdf():
     
     # 获取当前脚本所在目录
     script_dir = Path(__file__).parent.absolute()
-    html_file = script_dir / "main.html"
+    html_file = script_dir / "index.html"
     output_pdf = script_dir / "portfolio.pdf"
     
     # 检查 HTML 文件是否存在
@@ -40,13 +38,6 @@ def export_html_to_pdf():
                     @page {
                         size: A4;
                         margin: 20mm 15mm;
-                    }
-                    body {
-                        font-family: Arial, sans-serif;
-                    }
-                    /* 隐藏一些不适合打印的元素 */
-                    .alert_bar {
-                        display: none !important;
                     }
                     .photo-wall-container {
                         page-break-inside: avoid;

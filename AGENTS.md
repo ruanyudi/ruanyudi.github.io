@@ -17,14 +17,14 @@ The website is hosted on **GitHub Pages** with automated deployment to an **Aliy
 ### Frontend
 - **HTML5** - Semantic markup with sections for different content areas
 - **CSS3** - Responsive styling with media queries
-  - Lato font family from Google Fonts
-  - CSS variables for theming (`--accent`, `--text-main`, etc.)
-  - Flexbox layouts
+  - One stylesheet (`css/style.css`) shared by desktop and mobile
+  - System font stack (no webfont/CDN dependency)
+  - CSS variables for colours and spacing
+  - Grid and flexbox layouts
 - **JavaScript (Vanilla)** - No frameworks, native browser APIs only
-  - Network Information API for adaptive loading
-  - LocalStorage for user preferences
-  - Performance API for bandwidth testing
-  - CSS animations for photo wall scrolling
+  - Publication filtering by category
+  - Opt-in GIF playback (static PNGs by default)
+  - `beforeprint` handling so collapsed details are included in PDF export
 
 ### Backend/Utilities (Python)
 - **Python 3.10+** for utility scripts
@@ -42,14 +42,16 @@ The website is hosted on **GitHub Pages** with automated deployment to an **Aliy
 
 ```
 ruanyudi.github.io/
-├── index.html                    # Entry point with network detection
-├── main.html                     # Main content page (~2650 lines)
+├── index.html                    # Main homepage content
+├── main.html                     # Redirect to index.html for old links/bookmarks
 ├── README.md                     # (Currently empty)
 ├── requirements.txt              # Python dependencies
 │
 ├── css/
-│   ├── desktop.css               # Styles for screen width > 600px
-│   └── mobile.css                # Styles for screen width <= 600px
+│   └── style.css                 # Single responsive stylesheet (all screen sizes)
+│
+├── js/
+│   └── site.js                   # Publication filters, opt-in GIFs, print details
 │
 ├── src/
 │   ├── images/                   # Image assets
@@ -72,43 +74,39 @@ ruanyudi.github.io/
 └── jpg_comp.py                   # Image compression utility
 ```
 
-## Main Content Sections (main.html)
+## Main Content Sections (index.html)
 
 The main page contains the following sections (in order):
 
-1. **Top** (`#Top`) - Header with profile info and social links
-2. **RealtimeAvatar** (`#RealtimeAvatar`) - Digital human demo section
-3. **PhotoWall** (`#PhotoWall`) - Auto-scrolling image gallery
-4. **Awards** (`#Awards`) - Awards and honors timeline
-5. **ResearchExperience** (`#ResearchExperience`) - Work experience timeline
-6. **Research** (`#Research`) - Research interests with filter buttons
-7. **Paper** (`#paper`) - Publications with filtering by category
-8. **Projects** (`#Projects`) - Project showcases with GIF demos
-9. **Friends** (`#Friends`) - Links to collaborators/friends
+1. **Top / About** (`#Top`) - Header, profile photo, short bio and links
+2. **ResearchExperience** (`#ResearchExperience`) - Experience list
+3. **Research** (`#Research`) - Research interests, publication filters and publications (`#paper`)
+4. **Projects** (`#Projects`) - Featured projects, including `#RealtimeAvatar`
+5. **Awards** (`#Awards`) - Scholarships/honours and collapsed competition awards
+6. **PhotoWall** (`#PhotoWall`) - Static grid of highlight photos
 
 ## Key Features
 
-### 1. Adaptive Loading (index.html)
-The entry point implements intelligent content delivery:
-- Detects network conditions via Network Information API
-- Offers three modes: `dynamic` (rich), `static` (lightweight), `progressive` (auto-detect)
-- Stores user preference in LocalStorage
-- Performs quick bandwidth test before redirecting
+### 1. Minimal academic layout
+- Text-first, single-column layout with a 920px maximum width
+- No loader page, network detection or adaptive-version switching
+- `index.html` is the homepage; `main.html` only redirects old links to it
 
 ### 2. Responsive Design
-- Breakpoint at **600px** separates desktop and mobile
-- Desktop: Two-column layouts, larger images, horizontal navigation
-- Mobile: Single column, stacked layouts, hamburger-friendly navigation
+- Breakpoints at **780px** and **640px**
+- Desktop: hero photo beside the bio, thumbnail/two-column publication rows
+- Mobile: stacked hero and cards, two-column highlight grid, wrapping navigation
 
-### 3. Photo Wall Animation
-- Auto-scrolling gallery using CSS `@keyframes scroll`
-- Hardware-accelerated animations (`translate3d`, `will-change`)
-- Respects `prefers-reduced-motion` accessibility setting
+### 3. Publications
+- Abstracts, keywords and competition awards are in native `<details>` elements
+- Animated GIF previews load only after clicking the "Play GIF" button
+- `prefers-reduced-motion` is respected for smooth scrolling
 
 ### 4. Research Filtering
 - JavaScript-based category filtering for papers
-- Filter buttons: All, VLM, RAG, Agent, Others
-- Count badges showing paper numbers per category
+- Default filter on load: **First Author** (5 papers); All / Published / Under Review are one click away
+- Filter buttons: All, Published, Under Review, First Author
+- Count badges are recalculated from the `data-categories` attributes
 
 ## Build and Development
 
@@ -141,7 +139,7 @@ playwright install chromium
 ```bash
 python export_to_pdf.py
 ```
-Generates `portfolio.pdf` from `main.html` using headless Chromium.
+Generates `portfolio.pdf` from `index.html` using headless Chromium.
 
 **Alternative method (WeasyPrint):**
 ```bash
@@ -152,7 +150,7 @@ Pure Python implementation, no browser required.
 Both scripts:
 - Output: `portfolio.pdf` in project root
 - Format: A4 with 20mm/15mm margins
-- Include print-specific CSS rules (hides `.alert_bar`)
+- Use the print rules in `css/style.css` (hides header, footer and filters)
 
 ### 2. Image Compression
 
@@ -205,15 +203,12 @@ Steps:
 
 ### CSS
 - Use CSS custom properties (variables) for consistent theming
-- Mobile-first approach with `@media` queries
+- Responsive rules live at the bottom of `css/style.css` (`@media` queries)
 - Class naming: kebab-case (e.g., `.paper-container`, `.timeline-item`)
-- Vendor prefixes for transitions (`-moz-`, `-webkit-`)
-- Hardware acceleration for animations (`transform: translate3d`)
 
 ### JavaScript
 - Vanilla JS, no external libraries
-- Use modern APIs: `fetch`, `navigator.connection`, `localStorage`
-- Feature detection before using optional APIs
+- Keep interactions in `js/site.js`; do not reintroduce bandwidth or version logic
 - Comments in Chinese (as per existing code style)
 
 ### Python
@@ -228,19 +223,22 @@ Steps:
 
 1. **Responsive Design**
    - Test at widths: 320px (mobile), 768px (tablet), 1440px (desktop)
-   - Verify photo wall animation at different speeds
+   - Confirm there is no horizontal overflow
 
-2. **Adaptive Loading**
-   - Test with network throttling (Slow 3G, Fast 3G, 4G)
-   - Verify LocalStorage preference persistence
-   - Check "Data Saver" mode handling
+2. **Page entry**
+   - `index.html` should load the home page directly (no loader)
+   - `/main.html?version=dynamic#Research` should redirect to `index.html#Research`
 
 3. **Research Filtering**
    - Click each filter button
    - Verify correct papers shown/hidden
-   - Test with JavaScript disabled (fallback to showing all)
+   - Test with JavaScript disabled (fallback is the default First Author list)
 
-4. **PDF Export**
+4. **Interactions**
+   - Open an Abstract detail
+   - Click Play GIF on a thumbnail and confirm the animation loads
+
+5. **PDF Export**
    - Verify both export scripts work
    - Check PDF formatting matches web view
    - Confirm images load correctly in PDF
@@ -261,7 +259,7 @@ Target browsers (based on CSS features used):
    - Never commit credentials to repository
 
 2. **Content Security**
-   - External resources: Google Fonts (fonts.gstatic.com)
+   - No CDN/webfont dependencies; fonts use the system font stack
    - No user input handling (static site)
    - No cookies or authentication
 
@@ -273,15 +271,16 @@ Target browsers (based on CSS features used):
 ## Maintenance Notes
 
 ### Adding New Research Papers
-1. Locate `#paper` section in `main.html`
+1. Locate `#paper` section in `index.html`
 2. Copy existing paper entry structure
 3. Update: title, authors, venue, links, image
-4. Add appropriate `data-category` attribute for filtering
-5. Update filter button counts
+4. Add appropriate `data-categories` attribute (space-separated) for filtering
+5. Add `data-gif` on the `<img>` if an animated preview is available
+6. Filter counts are recalculated by `js/site.js`; keep the initial numbers in sync for no-JS
 
 ### Adding New Projects
 1. Locate `#Projects` section
-2. Use `.paper-container` structure with GIF and description
+2. Use the `.paper-container` structure (image/video plus `.text`) with GIF and description
 3. Place images in `src/images/`
 4. Optimize GIFs for web (max ~500KB recommended)
 
@@ -292,8 +291,8 @@ Target browsers (based on CSS features used):
 
 ### Photo Wall Updates
 - Add new images to `src/images/highlights/`
-- Images will auto-scroll; ensure dimensions are consistent (220x165px)
-- The animation loops by duplicating content (CSS `translate3d(-50%, 0, 0)`)
+- Add a linked `<img>` in `.photo-grid` (three columns on desktop, two on mobile)
+- Images are displayed in a 4:3 crop via `object-fit: cover`
 
 ## Dependencies
 
@@ -304,14 +303,12 @@ weasyprint>=60.0      # HTML-to-PDF conversion (alternative)
 ```
 
 ### External Resources (CDN)
-- Google Fonts: Lato font family (woff2)
+- None; the page uses a system font stack and local assets
 
 ### Browser APIs Used
-- Network Information API
-- Performance API
-- LocalStorage API
-- CSS Animations / Web Animations API
+- Native `<details>` / `<summary>`
+- `window.print` events (`beforeprint` / `afterprint`)
 
 ---
 
-*Last updated: Based on codebase analysis as of March 2026*
+*Last updated: Based on codebase analysis as of December 2026*

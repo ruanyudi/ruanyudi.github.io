@@ -1,279 +1,920 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Loading Yudi Ruan's Homepage...</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
-            color: #333;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-        .loading-container {
-            text-align: center;
-            max-width: 500px;
-            width: 100%;
-        }
-        .spinner {
-            width: 50px;
-            height: 50px;
-            border: 4px solid #e2e8f0;
-            border-top-color: #2a9d8f;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 25px;
-        }
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-        h1 {
-            font-size: 1.5rem;
-            color: #202937;
-            margin-bottom: 10px;
-            font-weight: 600;
-        }
-        .status {
-            color: #667085;
-            font-size: 0.95rem;
-            margin-bottom: 25px;
-            line-height: 1.5;
-        }
-        .network-info {
-            background: rgba(255, 255, 255, 0.8);
-            border-radius: 12px;
-            padding: 15px 20px;
-            margin-bottom: 20px;
-            font-size: 0.85rem;
-            color: #667085;
-            border: 1px solid rgba(44, 62, 80, 0.1);
-        }
-        .network-status {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-weight: 500;
-        }
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-        .status-good { background: #2a9d8f; }
-        .status-moderate { background: #f59e0b; }
-        .status-slow { background: #ef4444; }
-        .actions {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-        .btn {
-            padding: 10px 20px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 500;
-            transition: all 0.2s ease;
-            border: none;
-            cursor: pointer;
-        }
-        .btn-primary {
-            background: #2a9d8f;
-            color: white;
-        }
-        .btn-primary:hover {
-            background: #238b7e;
-            transform: translateY(-1px);
-        }
-        .btn-secondary {
-            background: white;
-            color: #667085;
-            border: 1px solid #e2e8f0;
-        }
-        .btn-secondary:hover {
-            background: #f8f9fa;
-            border-color: #d1d5db;
-        }
-        .preference-hint {
-            margin-top: 15px;
-            font-size: 0.8rem;
-            color: #94a3b8;
-        }
-        .hidden { display: none; }
-    </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yudi Ruan 阮宇迪</title>
+    <meta name="author" content="Yudi Ruan">
+    <meta name="description" content="Yudi Ruan — incoming Master of Information Technology student at UNSW Sydney and Artificial Intelligence graduate of Chongqing Jiaotong University. Research in vision-language models, digital humans, and embodied AI.">
+    <meta name="theme-color" content="#ffffff">
+    <meta property="og:title" content="Yudi Ruan 阮宇迪">
+    <meta property="og:description" content="Research, publications and projects in artificial intelligence.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://ruanyudi.github.io/src/images/profile.jpg">
+    <link rel="icon" href="src/images/profile.jpg" type="image/jpeg">
     <script>
-        // Network Information API wrapper
-        function getNetworkInfo() {
-            const connection = navigator.connection || 
-                             navigator.mozConnection || 
-                             navigator.webkitConnection;
-            
-            if (connection) {
-                return {
-                    effectiveType: connection.effectiveType, // '4g', '3g', '2g', 'slow-2g'
-                    downlink: connection.downlink, // Mbps
-                    rtt: connection.rtt, // Round-trip time in ms
-                    saveData: connection.saveData // Data saver mode
-                };
-            }
-            return null;
-        }
-
-        // Determine version based on network and preferences
-        function determineVersion() {
-            // Check user preference first
-            const savedPreference = localStorage.getItem('contentVersion');
-            if (savedPreference) {
-                return { version: savedPreference, reason: 'user_preference' };
-            }
-
-            // Check network conditions
-            const networkInfo = getNetworkInfo();
-            if (networkInfo) {
-                // Data saver mode - always use static
-                if (networkInfo.saveData) {
-                    return { version: 'static', reason: 'data_saver' };
-                }
-                // Slow connections - use static
-                if (networkInfo.effectiveType === '2g' || networkInfo.effectiveType === 'slow-2g') {
-                    return { version: 'static', reason: 'slow_network' };
-                }
-                // Good connection - use dynamic
-                if (networkInfo.effectiveType === '4g' && networkInfo.downlink > 5) {
-                    return { version: 'dynamic', reason: 'fast_network' };
-                }
-            }
-
-            // Default to progressive (static first, upgrade if possible)
-            return { version: 'progressive', reason: 'default' };
-        }
-
-        // Quick bandwidth test
-        async function quickBandwidthTest() {
-            const startTime = performance.now();
-            try {
-                // Try to fetch a small test image
-                const response = await fetch('/src/images/cqjtu_logo.webp', {
-                    method: 'HEAD',
-                    cache: 'no-cache'
-                });
-                const endTime = performance.now();
-                const duration = (endTime - startTime) / 1000;
-                
-                // Estimate based on response time
-                if (duration < 0.1) return 'fast';
-                if (duration < 0.3) return 'moderate';
-                return 'slow';
-            } catch (e) {
-                return 'unknown';
-            }
-        }
-
-        // Main initialization
-        async function init() {
-            const networkInfo = getNetworkInfo();
-            const decision = determineVersion();
-            
-            // Update UI with network status
-            const networkStatusEl = document.getElementById('networkStatus');
-            if (networkInfo) {
-                let statusClass = 'status-moderate';
-                let statusText = 'Moderate';
-                if (networkInfo.effectiveType === '4g' || networkInfo.downlink > 5) {
-                    statusClass = 'status-good';
-                    statusText = 'Good';
-                } else if (networkInfo.effectiveType === '2g' || networkInfo.effectiveType === 'slow-2g') {
-                    statusClass = 'status-slow';
-                    statusText = 'Slow';
-                }
-                networkStatusEl.innerHTML = `
-                    <span class="status-dot ${statusClass}"></span>
-                    Network: ${statusText} ${networkInfo.effectiveType ? '(' + networkInfo.effectiveType + ')' : ''}
-                `;
-            } else {
-                networkStatusEl.innerHTML = '<span class="status-dot status-moderate"></span> Network: Unknown';
-            }
-
-            // Show appropriate message
-            const statusEl = document.getElementById('status');
-            switch (decision.reason) {
-                case 'user_preference':
-                    statusEl.textContent = `Loading your preferred ${decision.version} version...`;
-                    break;
-                case 'data_saver':
-                    statusEl.textContent = 'Data saver detected. Loading lightweight version...';
-                    break;
-                case 'slow_network':
-                    statusEl.textContent = 'Loading optimized version for your connection...';
-                    break;
-                case 'fast_network':
-                    statusEl.textContent = 'Loading enhanced version with animations...';
-                    break;
-                default:
-                    statusEl.textContent = 'Loading content optimized for your device...';
-            }
-
-            // Quick bandwidth check for progressive mode
-            if (decision.version === 'progressive') {
-                const speed = await quickBandwidthTest();
-                if (speed === 'fast') {
-                    decision.version = 'dynamic';
-                } else {
-                    decision.version = 'static';
-                }
-            }
-
-            // Redirect after a short delay
-            setTimeout(() => {
-                window.location.href = `main.html?version=${decision.version}`;
-            }, 800);
-        }
-
-        // Manual selection handlers
-        function selectVersion(version) {
-            localStorage.setItem('contentVersion', version);
-            window.location.href = `main.html?version=${version}`;
-        }
-
-        // Run on load
-        window.addEventListener('load', init);
+        // Start every visit at the top, even if a previous navigation left a section hash in the URL.
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+        window.addEventListener('load', function () { window.scrollTo(0, 0); });
     </script>
+    <link rel="stylesheet" href="css/style.css">
+    <script defer src="js/site.js"></script>
 </head>
-<body>
-    <div class="loading-container">
-        <div class="spinner"></div>
-        <h1>Yudi Ruan's Homepage</h1>
-        <div class="network-info">
-            <span id="networkStatus">Checking network...</span>
-        </div>
-        <p class="status" id="status">Analyzing your connection...</p>
-        
-        <div class="actions">
-            <button class="btn btn-primary" onclick="selectVersion('dynamic')">
-                🎬 Enhanced
-            </button>
-            <button class="btn btn-secondary" onclick="selectVersion('static')">
-                🖼️ Lightweight
-            </button>
-        </div>
-        
-        <p class="preference-hint">
-            Your choice will be remembered for next time
-        </p>
+<body id="Top">
+<a class="skip-link" href="#content">Skip to content</a>
+
+<header class="site-header">
+    <div class="wrap header-inner">
+        <a class="brand" href="#Top">Yudi Ruan</a>
+        <nav aria-label="Primary">
+            <a href="#ResearchExperience">Experience</a>
+            <a href="#Research">Research</a>
+            <a href="#Projects">Projects</a>
+            <a href="#Awards">Awards</a>
+        </nav>
     </div>
+</header>
+
+<main id="content">
+    <section class="wrap hero" aria-labelledby="name">
+        <img class="portrait" src="src/images/profile.jpg" width="306" height="306" alt="Portrait of Yudi Ruan">
+        <div class="hero-copy">
+            <h1 id="name">Yudi Ruan <span lang="zh-Hans">阮宇迪</span></h1>
+            <p class="subtitle">Incoming Master of Information Technology student at UNSW Sydney</p>
+            <p>
+                Hello, I am Yudi Ruan (阮宇迪). I received my Bachelor's degree in Artificial Intelligence from the
+                School of Information Science and Engineering, Chongqing Jiaotong University, in 2026. In February
+                2027, I will begin the Master of Information Technology program at UNSW Sydney. My current work
+                focuses on vision-language models, digital humans, and embodied AI.
+            </p>
+            <p class="availability">Starting the Master of Information Technology at UNSW Sydney in February 2027.</p>
+            <ul class="profile-links">
+                <li><a href="src/ryd_cv.pdf"><svg class="link-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>CV</a></li>
+                <li><a href="https://github.com/ruanyudi"><svg class="link-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>GitHub</a></li>
+                <li><a href="https://scholar.google.com/citations?user=_NxfkuYAAAAJ&amp;hl=zh-CN"><svg class="link-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M5.242 13.769L0 9.5 12 0l12 9.5-5.242 4.269C17.548 11.249 14.978 9.5 12 9.5c-2.977 0-5.548 1.748-6.758 4.269zM12 10a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"></path></svg>Google Scholar</a></li>
+                <li><a href="https://blog.csdn.net/m0_46197553?spm=1000.2115.3001.5343"><svg class="link-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M4.693 13.638c-.497.568-1.363.63-1.712.63-.648 0-1.144-.164-1.474-.488-.313-.307-.478-.76-.489-1.346-.025-1.358.744-2.762 2.074-2.762.635 0 1.124.455 1.311.644a.337.337 0 0 0 .282.099.38.38 0 0 0 .241-.159c.068-.087.135-.237.138-.401s-.057-.344-.243-.49a2.642 2.642 0 0 0-1.668-.591c-.819 0-1.627.376-2.218 1.033-.621.691-.953 1.63-.935 2.646.015.815.282 1.5.773 1.982.528.518 1.3.791 2.235.791 1.097 0 1.776-.325 2.154-.597a.584.584 0 0 0 .24-.456.702.702 0 0 0-.208-.497c-.23-.248-.448-.101-.503-.037ZM9.663 11.488a7.471 7.471 0 0 0-.698-.248c-.157-.048-.309-.091-.45-.131-.922-.26-1.027-.5-1.017-.68.022-.363.515-.853 1.352-.792.607.045 1.015.509 1.205.781.149.214.371.135.434.095a.602.602 0 0 0 .309-.514.626.626 0 0 0-.209-.488 2.654 2.654 0 0 0-3.347-.273c-.456.323-.744.772-.77 1.202-.064 1.061 1.015 1.366 1.803 1.588.214.061.429.127.667.202 1.14.357 1.173.717 1.092 1.267-.082.556-.696.834-1.685.761-1.029-.076-1.464-.61-1.612-.901-.05-.098-.205-.248-.413-.156-.514.229-.473.731-.26.993.339.416 1.15 1.035 2.667 1.035 1.734 0 2.255-.875 2.378-1.64.092-.572-.022-1.028-.348-1.396-.236-.267-.592-.495-1.101-.706ZM16.44 9.323c-.598-.431-1.393-.61-2.36-.532-.712.058-1.274.243-1.335.263l-.006.002a.437.437 0 0 0-.297.379l-.47 5.201a.337.337 0 0 0 .247.35l.072.02.066.018.086.021a7.914 7.914 0 0 0 1.64.183c.972 0 1.765-.23 2.36-.684.764-.583 1.141-1.5 1.118-2.725-.021-1.135-.398-1.974-1.121-2.495Zm-.662 4.461c-.836.639-2.09.562-2.677.481a.128.128 0 0 1-.109-.137l.397-4.248a.113.113 0 0 1 .086-.1c.999-.241 1.777-.168 2.312.218.189.137.348.331.471.568.176.339.277.765.286 1.234.017.916-.24 1.583-.765 1.984ZM23.967 10.41a1.92 1.92 0 0 0-.432-.919c-.399-.465-1.029-.689-1.848-.689-.734 0-1.372.228-1.947.799.007-.086.019-.159.018-.223s-.017-.116-.066-.163c-.048-.045-.077-.067-.127-.077-.05-.01-.122-.008-.256-.006a.587.587 0 0 0-.589.54s-.325 3.874-.428 5.165a.308.308 0 0 0 .073.228.36.36 0 0 0 .26.131h.387a.224.224 0 0 0 .226-.205l.273-2.929.014-.147a1.902 1.902 0 0 1 .082-.412c.014-.045.03-.092.047-.14.245-.694.803-1.72 1.971-1.694.84.018 1.449.455 1.385 1.114-.101 1.034-.266 3.1-.358 4.14-.019.209.182.273.252.273h.304a.442.442 0 0 0 .444-.404s.185-2.127.294-3.352l.048-.532a1.959 1.959 0 0 0-.026-.5Z"></path></svg>CSDN</a></li>
+                <li><a href="mailto:yudi.ruan@mails.cqjtu.edu.cn"><svg class="link-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>Email</a></li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="wrap chapter" id="ResearchExperience">
+        <h2>Experience</h2>
+        <ol class="timeline">
+            <li>
+                <span class="when">Feb 2027 – Present</span>
+                <div class="timeline-entry">
+                    <img class="org-logo" src="src/images/unsw-crest.png" alt="" width="40" height="40" loading="lazy">
+                    <div>
+                        <h3>University of New South Wales (UNSW Sydney)</h3>
+                        <p>Master of Information Technology · Sydney, Australia</p>
+                        <p>Incoming student, commencing February 2027.</p>
+                    </div>
+                </div>
+            </li>
+            <li>
+                <span class="when">Sep 2026 – Present</span>
+                <div class="timeline-entry">
+                    <img class="org-logo" src="src/images/lglab-logo.png" alt="" width="40" height="40" loading="lazy">
+                    <div>
+                        <h3>LinGang Laboratory</h3>
+                        <p>Deep Learning Intern · Shanghai, China</p>
+                        <ul class="project-points">
+                            <li>Processed protein sequence and structure data from PDB, AFDB, and Swiss-Prot.</li>
+                            <li>Trained an AR 8B LLM to predict discrete protein structure token.</li>
+                            <li>Led designing and training of a 20B param MoT model composed of an understanding expert and a structure expert.</li>
+                        </ul>
+                    </div>
+                </div>
+            </li>
+            <li>
+                <span class="when">Sep 2025 – Present</span>
+                <div class="timeline-entry">
+                    <img class="org-logo" src="src/images/north-model-lab.png" alt="" width="40" height="40" loading="lazy">
+                    <div>
+                        <h3>The North Model Lab</h3>
+                        <p>Cofounder, CTO · California, USA</p>
+                        <ul class="project-points">
+                            <li>Led designing and training a Warping-based video generation model. Collected and preprocessed millions of video clips.</li>
+                            <li>Signed contract with Meta.</li>
+                        </ul>
+                    </div>
+                </div>
+            </li>
+            <li>
+                <span class="when">Oct 2024 – Aug 2025</span>
+                <div class="timeline-entry">
+                    <img class="org-logo" src="src/images/hedra-logo.png" alt="" width="40" height="40" loading="lazy">
+                    <div>
+                        <h3>Hedra, Inc.</h3>
+                        <p>Deep Learning Intern (Remote) – Real-Time Interactive Avatar · California, USA</p>
+                        <ul class="project-points">
+                            <li>Led real-time optimization of a video generation model from MVP design to production deployment (see <a href="https://livatar-1.github.io/Livatar-1">Livatar-1</a>).</li>
+                            <li>Accelerated model performance by optimizing computation steps with Torch Dynamo and implementing feature caching without sacrificing accuracy.</li>
+                            <li>Containerized and deployed the system with Docker; integrated AWS ECR, EKS, and SQS to enable auto-scaling and queue-based task monitoring.</li>
+                        </ul>
+                    </div>
+                </div>
+            </li>
+            <li>
+                <span class="when">Jul 2023 – Sep 2024</span>
+                <div class="timeline-entry">
+                    <img class="org-logo" src="src/images/uvclinic.png" alt="" width="40" height="40" loading="lazy">
+                    <div>
+                        <h3>Shanghai Panoramic Medical Imaging Technology Co., Ltd</h3>
+                        <p>Research Intern · Shanghai, China</p>
+                        <p>Application of diagnosis of brain disorders</p>
+                    </div>
+                </div>
+            </li>
+            <li>
+                <span class="when">Sep 2022 – Jul 2026</span>
+                <div class="timeline-entry">
+                    <img class="org-logo" src="src/images/cqjtu-logo-2026.png" alt="" width="40" height="40" loading="lazy">
+                    <div>
+                        <h3>Chongqing Jiaotong University</h3>
+                        <p>Bachelor's Degree in Artificial Intelligence · Chongqing, China</p>
+                        <p>GPA: 4.07/5.0 · Class Rank: 3/65 · TOEFL: 100</p>
+                        <p>Few Shot Object Detection, Image Restoration. Advised by Prof. Weikai Li.</p>
+                    </div>
+                </div>
+            </li>
+        </ol>
+    </section>
+
+    <section class="wrap chapter" id="Research">
+        <div class="chapter-head">
+            <h2>Research</h2>
+            <div class="filters" role="group" aria-label="Filter publications">
+                <button type="button" class="filter" data-filter="all" aria-pressed="false">All <span class="count">15</span></button>
+                <button type="button" class="filter" data-filter="published" aria-pressed="false">Published <span class="count">12</span></button>
+                <button type="button" class="filter" data-filter="review" aria-pressed="false">Under Review <span class="count">2</span></button>
+                <button type="button" class="filter" data-filter="first-author" aria-pressed="true">First Author <span class="count">5</span></button>
+            </div>
+        </div>
+        <p class="interests">My research interests include multimodal representation learning, domain adaptation, and few-shot object detection.</p>
+        <div id="paper">
+
+            <article class="paper-container" data-categories="published first-author">
+                <div class="image">
+                    <img loading="lazy" width="800" height="567" alt="LightningHead speed–quality trade-off"
+                         src="src/images/figures/LightningHead.png">
+                </div>
+                <div class="text">
+                    <h3>LightningHead: Audio-Driven DiT with Motion-Appearance Warping for Real-Time One-Shot Portrait Animation</h3>
+                    <p class="authors">
+                        <strong><u>Yudi Ruan</u></strong>, Eric Sheen, Huaiqu Feng, Weikai Li
+                    </p>
+                    <p class="venue">AAAI 2027</p>
+                    <div class="paper-actions">
+                        <a href="https://arxiv.org/abs/2612.19132">Paper</a>
+                        <a href="https://arxiv.org/pdf/2612.19132">PDF</a>
+                    </div>
+                    <details>
+                        <summary>Abstract</summary>
+                        <p>
+                            Diffusion-based models have demonstrated strong generative capacity for portrait animation, yet their
+                            substantial computational overhead hinders deployment in real-time, interactive avatar systems. We introduce
+                            LightningHead, a lightweight, audio-driven portrait animation framework that supports real-time, one-shot, and
+                            arbitrarily long talking-head generation on consumer-grade GPUs. Given a single reference image, LightningHead
+                            enables full-duplex interaction, yielding expressive facial dynamics during speech and natural, responsive
+                            behaviors during listening. We first train a motion-appearance warping model that separates avatar videos into
+                            appearance features and motion latents. A KL-regularized motion encoder extracts motion latents on a smooth,
+                            motion-structured manifold suitable for diffusion-based motion synthesis. An audio-conditioned Diffusion
+                            Transformer (DiT) is subsequently trained to generate temporally coherent motion latents within this manifold.
+                            To retain rich audio semantics in a streaming setting, we propose Contextual Audio Queuing (CAQ), a mechanism
+                            that encodes long-range audio context while computing features only for the current temporal window. In
+                            addition, we introduce a latent contrastive synchronization loss to improve audio-lip alignment directly in the
+                            motion latent space. To facilitate comprehensive evaluation, we construct LightningBench, a benchmark comprising
+                            carefully curated in-the-wild videos. Extensive experiments show that LightningHead attains state-of-the-art
+                            performance, while achieving 27.4 FPS on a single NVIDIA L4 GPU.
+                        </p>
+                    </details>
+                </div>
+            </article>
+
+            <article class="paper-container" data-categories="first-author">
+                <div class="image">
+                    <img loading="lazy" width="800" height="349" alt="Livatar-1 long video generation comparison"
+                         src="src/images/figures/Livatar-1.png">
+                </div>
+                <div class="text">
+                    <h3>Livatar-1: Real-Time Talking Heads Generation with Tailored Flow Matching</h3>
+                    <p class="authors">
+                        Haiyang Liu*, Xiaolin Hong*, Xuancheng Yang*, <strong><u>Yudi Ruan</u>*</strong>, Xiang Lian,
+                        Michael Lingelbach, Hongwei Yi, Wei Li <br> <em>* Equal contribution</em>
+                    </p>
+                    <p class="venue">arXiv preprint</p>
+                    <div class="paper-actions">
+                        <a href="https://arxiv.org/abs/2507.18649">Paper</a>
+                        <a href="https://arxiv.org/pdf/2507.18649">PDF</a>
+                        <a href="https://haiyangliu0.github.io/Livatar-1/">Project</a>
+                    </div>
+                    <details>
+                        <summary>Abstract</summary>
+                        <p>
+                            We present Livatar, a real-time audio-driven talking heads videos generation framework. Existing baselines
+                            suffer from limited lip-sync accuracy and long-term pose drift. We address these limitations with a flow
+                            matching based framework. Coupled with system optimizations, Livatar achieves competitive lip-sync quality with
+                            a 8.50 LipSync Confidence on the HDTF dataset, and reaches a throughput of 141 FPS with an end-to-end latency of
+                            0.17s on a single A10 GPU. This makes high-fidelity avatars accessible to broader applications. Our project is
+                            available at https://www.hedra.com/ with examples at https://h-liu1997.github.io/Livatar-1/
+                        </p>
+                    </details>
+                </div>
+            </article>
+
+            <article class="paper-container" data-categories="published" hidden>
+                <div class="image">
+                    <img loading="lazy" width="800" height="600" alt="Graphical abstract of robotic hybrid-rice purification"
+                         src="src/images/figures/RoboticPurification.jpg">
+                </div>
+                <div class="text">
+                    <h3>Robotic purification for large-scale seed production of hybrid rice</h3>
+                    <p class="authors">
+                        Huaiqu Feng, Te Xi, <strong><u>Yudi Ruan</u></strong>, Dongfang Li, Qi Wang, Rongkai Shi,
+                        Lipengcheng Wan, Yongwei Wang
+                    </p>
+                    <p class="venue">Artificial Intelligence in Agriculture</p>
+                    <div class="paper-actions">
+                        <a href="https://doi.org/10.1016/j.aiia.2026.06.008">DOI</a>
+                    </div>
+                    <details>
+                        <summary>Abstract</summary>
+                        <p>
+                            China is a principal region for hybrid rice cultivation, with an approximate cultivation area of 160,000 ha
+                            dedicated to hybrid rice breeding. Ensuring genetic purity, quality, and yield consistency requires effective
+                            roguing — the removal of impurity plants — which is a vital step in hybrid rice seed production. This
+                            necessitates the rigorous elimination of nonconforming plants. Our work presents a decentralized architecture of
+                            multiple unmanned ground vehicles (nUGV) working in concert with one unmanned aerial vehicle (1UAV) to execute
+                            this impurity removal task in large paddy fields. Abnormal hybrid rice in hybrid-rice seed fields distinguishes
+                            two classes: heterologous and abnormal mature varieties. The digital surface model is used for global
+                            localization of impurity plants in the breeding field, the t-SimCLR target detection algorithm is applied for
+                            local detection of abnormal mature varieties, and the motion-coupled mapping algorithm is utilized for local
+                            detection of heterologous varieties. The results indicate that, over the three impurity removal operations
+                            (Elongation, Booting, Heading), the IR-robotic system equipped with a cutter outperformed the IR-robotic system
+                            equipped with a flamethrower or Laser Feeder in four aspects: impurity removal rate, rice injury rate, true
+                            operation rate, and redundancy operation rate. In terms of operational efficiency, under the nUGV-1UAV robot
+                            swarms paradigm, the IR-Robotic (UGV) travels at a speed of 3 m/s across an experimental field measuring
+                            239,827.42 m² (360.94 mu), with an average impurity density of 0.0065/m². For the 360.94-mu plot, under normal
+                            low-impurity production conditions, the maximum rice injury rate stands at 0.0881%. When operating in
+                            high-impurity traversing mode, the cutter-based system exhibited a higher injury rate of 5.29%. Over the
+                            360.94-mu field, 36 UGVs covered 11,391.97 m (of which 10,554.32 m was effective working distance), consuming
+                            67.15 h in total. For the same 360.94-mu plot, the nUGV-1UAV robot swarms (n = 36) took 3.48 h to complete. The
+                            time taken to complete the same task has been reduced by 94.82%. This study demonstrates a decentralized
+                            aerial-ground robotic swarm that addresses key agricultural challenges—including dynamic tasks, unstructured
+                            navigation, and environmental uncertainty—through the validated example of automated impurity removal. The
+                            system proves to be a feasible, efficient, scalable, and precise solution for ensuring genetic purity in
+                            large-scale hybrid rice seed production, thereby providing a clear blueprint for the future of smart and
+                            modernized agriculture.
+                        </p>
+                        <p class="keywords">
+                            Keywords: Agricultural robotics; Robotic weeding; Autonomous navigation; Precision agriculture.
+                        </p>
+                    </details>
+                </div>
+            </article>
+
+            <article class="paper-container" data-categories="published first-author">
+                <div class="image">
+                    <img loading="lazy" width="640" height="318" alt="ECAFormer architecture for low-light image enhancement"
+                         src="src/images/figures/ECAFormer.png" data-gif="src/images/figures/ECAFormer.gif">
+                </div>
+                <div class="text">
+                    <h3>Low-light image enhancement using dual cross attention</h3>
+                    <p class="authors"><strong><u>Yudi Ruan</u></strong>, Hao Ma, Di Ma, Weikai Li, Xiao Wang</p>
+                    <p class="venue">Engineering Applications of Artificial Intelligence</p>
+                    <div class="paper-actions">
+                        <a href="https://doi.org/10.1016/j.engappai.2025.111501">DOI</a>
+                        <a href="https://github.com/ruanyudi/ECAFormer">Code</a>
+                    </div>
+                    <details>
+                        <summary>Abstract</summary>
+                        <p>
+                            Low-light image enhancement (LLIE) aims to improve the perceptibility and interpretability of images captured in
+                            poorly illuminated environments. Existing LLIE methods often fail to capture the non-local self-similarity and
+                            long-range dependencies, causing the loss of complementary information between multiple modules or network
+                            layers, ultimately resulting in the loss of image details. To alleviate this issue, we design a hierarchical
+                            mutual Enhancement via a dual cross-attention transformer (ECAFormer), which introduces an architecture that
+                            enables concurrent propagation and interaction of multiple disentangling features. To capture the non-local
+                            self-similarity, we design a Dual Multi-head self-attention (DMSA), which leverages the disentangled visual and
+                            semantic features across different scales, allowing them to guide and complement each other. Further, a
+                            cross-scale DMSA block is incorporated to capture residual connections, thereby integrating cross-layer
+                            information and capturing the long-range dependencies. Experimental results show that the ECAFormer reaches
+                            competitive performance across multiple benchmarks, yielding nearly a 3.7% improvement in PSNR over the
+                            suboptimal method, demonstrating the effectiveness of information interaction in LLIE. For facilitating the
+                            efforts to replicate our results, our implementation is available on GitHub.
+                        </p>
+                        <p class="keywords">Keywords: Low-light image enhancement, Cross Attention, Transformer.</p>
+                    </details>
+                </div>
+            </article>
+
+            <article class="paper-container" data-categories="published first-author">
+                <div class="image">
+                    <img loading="lazy" width="640" height="308" alt="MFCP functional connection patterns"
+                         src="src/images/figures/MFCP.png" data-gif="src/images/figures/MFCP.gif">
+                </div>
+                <div class="text">
+                    <h3>Identification of Major Depressive Disorder Using Multiple Functional Connection Patterns</h3>
+                    <p class="authors">
+                        <strong><u>Yudi Ruan</u></strong>, Lihe Guan, Liling Peng, Leina Zhao, Yufen Huang,
+                        Weikai Li, Xin Gao
+                    </p>
+                    <p class="venue">CNS Neuroscience &amp; Therapeutics</p>
+                    <div class="paper-actions">
+                        <a href="https://pubmed.ncbi.nlm.nih.gov/42210623/">PubMed</a>
+                        <a href="https://doi.org/10.1002/cns.70951">DOI</a>
+                        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13239831/">PMC</a>
+                    </div>
+                    <details>
+                        <summary>Abstract</summary>
+                        <p>
+                            <strong>Background:</strong> Major depressive disorder (MDD) poses a significant challenge
+                            to global mental health, highlighting the urgent need for effective diagnostic tools to
+                            enable early and accurate detection. Resting-state functional magnetic resonance imaging
+                            (rs-fMRI) has garnered considerable attention for evaluating MDD through functional
+                            connectivity networks (FCNs). While graph convolutional networks (GCNs) have advanced FCN
+                            analysis by capturing complex interregional connection patterns, existing GCN-based
+                            approaches have predominantly focused on a single connection pattern, thereby neglecting
+                            the multifaceted information encoded in diverse connection profiles.
+                        </p>
+                        <p>
+                            <strong>Methods:</strong> We propose a Multiple Functional Connection Patterns Graph
+                            Convolutional Network (MFCP) that integrates three distinct connection patterns—sparse
+                            representation, Pearson correlation, and Granger causality mapping—to leverage their
+                            complementary information. The proposed framework employs multiple graph convolutional
+                            modules to integrate diverse connectivity information, thereby enhancing MDD-related
+                            diagnostic features extracted from FCNs. We conducted primary experiments on the REST-MDD
+                            dataset Site 20, comprising 533 subjects, to evaluate the proposed MFCP.
+                        </p>
+                        <p>
+                            <strong>Results:</strong> The MFCP framework achieved superior diagnostic performance with
+                            an accuracy of 87.74%, precision of 86.21%, recall of 90.91%, F1-score of 88.50%, and an
+                            area under the ROC curve (AUC) of 0.9326. Comparative analysis revealed that integrating
+                            three connection patterns significantly outperformed single-pattern approaches (accuracy
+                            range: 72.64%–81.13%) and two-pattern combinations (accuracy range: 77.36%–83.02%).
+                            t-SNE visualization confirmed enhanced class separability with increasing pattern
+                            integration, while Grad-CAM analysis identified distinct discriminative brain regions
+                            across different connectivity patterns.
+                        </p>
+                        <p>
+                            <strong>Conclusions:</strong> The proposed MFCP framework effectively integrates multiple
+                            functional connection patterns to enhance diagnostic feature extraction, demonstrating
+                            strong effectiveness for MDD identification. These findings suggest that leveraging
+                            complementary connectivity information through multi-pattern integration represents a
+                            promising approach for improving automated MDD diagnosis based on rs-fMRI functional
+                            connectivity analysis.
+                        </p>
+                        <p class="keywords">
+                            Keywords: Connection patterns; Functional connectivity network; Graph convolutional
+                            network; Major depressive disorder; Resting-state fMRI.
+                        </p>
+                    </details>
+                </div>
+            </article>
+
+            <article class="paper-container" data-categories="review" hidden>
+                <div class="image">
+                    <img loading="lazy" width="320" height="192" alt="In-field grid mapping for hybrid rice breeding"
+                         src="src/images/figures/ras.png" data-gif="src/images/figures/ras.gif">
+                </div>
+                <div class="text">
+                    <h3>Accelerating Hybrid Rice Breeding with In-Field Based on Grid Mapping and Agri-UGV</h3>
+                    <p class="authors">
+                        Huaiqu Feng, <strong><u>Yudi Ruan</u></strong>, Te Xi, Yulei Pan, Dongdong Du, Yongwei Wang
+                    </p>
+                    <p class="venue">Under Review</p>
+                    <details>
+                        <summary>Abstract</summary>
+                        <p>
+                            This research presents a comprehensive study on the contour mapping of rice canopies for
+                            Agricultural Unmanned Ground Vehicles (Agri-UGVs) operating in complex, unknown hybrid rice
+                            fields. Accurate Mapping is crucial for these vehicles to plan their operational areas
+                            efficiently while steering clear of protected zones. The motion equations that underpin the
+                            control of Agri-UGVs tasked with intelligent impurity removal heavily rely on the precise
+                            measurements of hybrid rice height and canopy contour. Therefore, the accurate estimation
+                            of these parameters is vital for the effective perception and operation of Agricultural
+                            robots. The Agri-UGV, equipped with advanced RGB-D depth sensors, facilitates the
+                            collection of distance measurements and the perception of the surrounding hybrid rice
+                            canopy's geometrical structure. This introduces an innovative mapping estimation and
+                            algorithm tailored for the hybrid rice canopy contour, utilizing a combination of kinematic
+                            and inertial measurements to achieve proprioceptive localization of the Agri-UGV. The
+                            algorithm incorporates an inference framework for grid mapping, which leverages real-time
+                            RGB-D data to iteratively refine the probabilistic distributions of the canopy's
+                            morphological properties. This is achieved by correlating the hybrid rice height intercept
+                            with in-field data while accounting for drift and uncertainty in the state estimation
+                            process. The result is a set of probabilistic contour estimates formatted as grid-based
+                            elevation maps. The proposed algorithm has been designed to operate in real-time within the
+                            ROS-Jetson system, and its performance is rigorously evaluated using metrics such as
+                            relative and absolute pose error. The algorithm has been successfully deployed on a High-
+                            clearance Agri-UGV platform, demonstrating its ability to accurately estimate rice canopy
+                            height's morphological properties in various paddy field environments. It also details the
+                            experiments conducted to explore the Agri-UGV's mapping capabilities within the cluttered
+                            hybrid rice environment. This research significantly contributes to the field of autonomous
+                            agricultural operations by enhancing the precision and reliability of canopy contour
+                            mapping, which is essential for the effective navigation and task execution of Agri-UGVs in
+                            intricate agricultural settings.
+                        </p>
+                        <p class="keywords">
+                            Keywords: Crops, Phenotypic, Robot vision systems, Stereo image processing, Canopy mapping
+                            learning.
+                        </p>
+                    </details>
+                </div>
+            </article>
+
+            <article class="paper-container" data-categories="published" hidden>
+                <div class="image">
+                    <img loading="lazy" width="320" height="295" alt="nUGV-1UAV robot swarm planning"
+                         src="src/images/figures/1uavnugv.png" data-gif="src/images/figures/1uavnugv.gif">
+                </div>
+                <div class="text">
+                    <h3>nUGV-1UAV robot swarms: low-altitude remote sensing-based decentralized planning framework in-field environments</h3>
+                    <p class="authors">
+                        Huaiqu Feng, <strong><u>Yudi Ruan</u></strong>, Dongfang Li, Te Xi, Yulei Pan, Yongwei Wang,
+                        Jun Wang
+                    </p>
+                    <p class="venue">ISPRS Journal of Photogrammetry and Remote Sensing</p>
+                    <div class="paper-actions">
+                        <a href="https://doi.org/10.1016/j.isprsjprs.2025.08.003">DOI</a>
+                    </div>
+                    <details>
+                        <summary>Abstract</summary>
+                        <p>
+                            Hybrid-rice seed production demands rapid removal of heterologous plants. We present a
+                            decentralized nUGV- 1UAV framework that couples low-altitude remote sensing with on-board
+                            swarm planning to accomplish this task in large paddy fields. A single UAV performs one-off
+                            high-resolution mapping; thereafter, multiple UGVs rely solely on the downloaded map and
+                            peer-to-peer communication to execute impurity removal. A topology-guided hybrid A* planner
+                            generates homotopy-consistent routes, while a decoupled space–time optimizer refines
+                            trajectories for curvature and collision constraints. Field experiments covering 12.7 acres
+                            with 73 impurity targets show that a fleet of six UGVs finishes the task in 1.21 h,
+                            attaining an individual UGV efficiency of 6 989 m2/h (≈10.5 acres/h). The optimal
+                            UGV-to-impurity ratio is 0.47: 5.75: 1 (UGV: impurities: acre). Simulations up to 200 acres
+                            demonstrate linear scalability with 5 % deviation from the analytical model. Even when the
+                            UAV is disabled, UGVs maintain 92 % task completion using offline maps, confirming robust
+                            decentralization.
+                        </p>
+                        <p class="keywords">
+                            Keywords: Smart agriculture, Autonomous navigation, Swarm robotics, Low-altitude remote
+                            sensing, Motion planning learning.
+                        </p>
+                    </details>
+                </div>
+            </article>
+
+            <article class="paper-container" data-categories="review" hidden>
+                <div class="image">
+                    <img loading="lazy" width="320" height="279" alt="1UGV-nUAV path planning"
+                         src="src/images/figures/nuav1ugv.png" data-gif="src/images/figures/nuav1ugv.gif">
+                </div>
+                <div class="text">
+                    <h3>1UGV-nUAV: In-Field Environments called the Energy-Constrained and Charging Station Low-altitude Remote Sensing-based Motion Planning</h3>
+                    <p class="authors">
+                        Huaiqu Feng, <strong><u>Yudi Ruan</u></strong>, Dongfang Li, Te Xi, Yulei Pan, Yongwei Wang
+                    </p>
+                    <p class="venue">Under Review</p>
+                    <details>
+                        <summary>Abstract</summary>
+                        <p>
+                            In contemporary smart agriculture, multi-machine collaboration among agricultural robotic
+                            is increasingly essential for navigating vast hybrid paddy fields. This paper presents the
+                            Energy-Constrained and Charging Station Low-altitude Remote Sensing-based Motion Planning
+                            (ECS-LRSMP), a novel approach for cooperative UGV-UAV systems in agricultural field
+                            exploration. The 1UGV-nUAV algorithm effectively addresses the challenges of energy
+                            constraints and path optimization through a five-step process: computing Voronoi
+                            Tessellations for charging station placement, solving the Hitting Set problem to select an
+                            optimal charging station set, applying a gravitational optimization algorithm to minimize
+                            UGV travel distance, and solving the Traveling Salesman Problem (TSP) for both UGV and UAV.
+                            This approach combines traditional combinatorial techniques with modern evolutionary
+                            algorithms to optimize travel distance. Simulation results demonstrate the algorithm's
+                            effectiveness in generating a coordinated plan that optimizes the performance of the hybrid
+                            UGV- UAV system in exploration scenarios. The findings highlight the significance of key
+                            parameters such as the maximum UAV flight distance 𝑅 and the number of clusters 𝛿 in
+                            designing efficient ECS-LRSMP instances. For example, increasing 𝑅 by 300% (from 3 to 9)
+                            raises UAV travel distance by 35% and UGV travel distance by 15%, establishing a positive
+                            correlation between R and total mission distance. Reducing 𝛿 from 15 to 5 cuts UGV travel
+                            distance by 28% and total mission distance by 32%, confirming a positive correlation
+                            between 𝛿 and total mission distance. Future research will explore incorporating
+                            environmental constraints, online UAV path planning, and refining the algorithm for broader
+                            applicability.
+                        </p>
+                        <p class="keywords">
+                            Keywords: Smart agriculture, Heterogeneous Robots, Multi-machine collaboration,
+                            Low-altitude remote sensing, Motion planning learning.
+                        </p>
+                    </details>
+                </div>
+            </article>
+
+            <article class="paper-container" data-categories="published first-author">
+                <div class="image">
+                    <img loading="lazy" width="320" height="295" alt="SKPNet bridge crack segmentation"
+                         src="src/images/figures/skpnet.png" data-gif="src/images/figures/skpnet.gif">
+                </div>
+                <div class="text">
+                    <h3>SKPNet: snake KAN perceive bridge cracks through semantic segmentation</h3>
+                    <p class="authors">
+                        <strong><u>Yudi Ruan</u></strong>, Di Wang, Yijing Yuan, Shixin Jiang, Xianyi Yang
+                    </p>
+                    <p class="venue">Intelligence &amp; Robotics</p>
+                    <div class="paper-actions">
+                        <a href="https://doi.org/10.20517/ir.2025.07">DOI</a>
+                        <a href="https://github.com/ruanyudi/KanSeg-Bi">Code</a>
+                    </div>
+                    <details>
+                        <summary>Abstract</summary>
+                        <p>
+                            As the demands for ensuring bridge safety continue to rise, crack detection technology has
+                            become more crucial than ever. In this context, deep learning methods have been widely
+                            applied in the field of intelligent crack detection for bridges. However, existing methods
+                            are often constrained by complex backgrounds and computational limitations, struggling with
+                            issues such as weak crack continuity and insufficient detail representation. Inspired by
+                            biological mechanisms, a dynamic snake convolution (DSC) with tubular offsets is
+                            incorporated to tackle these challenges ef- fectively. Additionally, a channel-wise
+                            self-attention (CWSA) mechanism is introduced to efficiently fuse multi-scale features in
+                            U-Net, significantly enhancing the ability of the model to capture fine details. In the
+                            classification head, the traditional linear layer is replaced with a Kolmogorov-Arnold
+                            network (KAN) structure, which strengthens the robustness and generalization capacity of
+                            the model. Experimental results demonstrate that the proposed model im- proves detection
+                            accuracy, achieving a mean intersection over union (mIoU) of 0.877, while maintaining
+                            almost the same number of parameters, showcasing exceptional performance and practical
+                            applicability. Our project is released at https://github.com/ruanyudi/KanSeg-Bi.
+                        </p>
+                        <p class="keywords">
+                            Keywords: Crack detection, Dynamic snake convolution, KAN, Attention, U-Net, Biomimetric
+                            learning.
+                        </p>
+                    </details>
+                </div>
+            </article>
+
+            <article class="paper-container" data-categories="published" hidden>
+                <div class="image">
+                    <img loading="lazy" width="320" height="263" alt="Hybrid rice variety purification"
+                         src="src/images/figures/Manuscript.png" data-gif="src/images/figures/Manuscript.gif">
+                </div>
+                <div class="text">
+                    <h3>Topological organization for hybrid rice growth stages Phenotype based on Contrastive clustering</h3>
+                    <p class="authors">
+                        Huaiqu Feng, Te Xi, <strong><u>Yudi Ruan</u></strong>, Dunhong Yang, Yulei Pan, Rongkai Shi, Bo
+                        Chen, Yongwei Wang, Jun Wang
+                    </p>
+                    <p class="venue">Expert Systems with Applications</p>
+                    <div class="paper-actions">
+                        <a href="https://doi.org/10.1016/j.eswa.2024.125859">DOI</a>
+                    </div>
+                    <details>
+                        <summary>Abstract</summary>
+                        <p>
+                            Hybrid-rice seed production technology is a significant contributor to the high yield. The
+                            way to improve seed production's yield and quality is purification. With the functional
+                            requirements of the intelligent Undesired-rice removal process, the environmental elements
+                            of field operation and the morphological parameters of Desired-rice and Undesired-rice are
+                            collected and measured. The hybrid rice phenotypic of the multiple growth stages was
+                            collected to explore topological organization unveiling the hybrid rice in-field for
+                            variety purification. The phenological growth stages include the elongation, booting,
+                            heading, and filling stages. Expert knowledge on identifying abnormal mature varieties
+                            within hybrid rice was incorporated to ensure accuracy in variety purification. Then, the
+                            data was collected using the self-supervised learning visualization method for deep cluster
+                            analysis. The proposed method, the t-SimCLR algorithm, uses Contrastive Learning and
+                            neighbor embeddings to visualize high- dimensional data. The parametric mapping is trained
+                            from the high-dimensional pixel space into two dimensions and achieves classification
+                            accuracy by the t-SimCLR algorithm. The semantic relationships of Undesired-rice and
+                            Desired-rice data are faithfully captured. Finally, the preliminary results from the
+                            expert's prior knowledge are compared with the deep cluster analysis results to explore the
+                            topological organization of the hybrid rice in-field. Last, the integration of expert prior
+                            knowledge in the detection of panicles was showcased. The study culminates in demonstrating
+                            the integration of expert knowledge in the detection of panicles, which is crucial for
+                            accurately identifying and detecting abnormal mature varieties. This study contributes to
+                            the advancement of hybrid rice purification techniques and sets the stage for developing
+                            more sophisticated intelligent systems for agricultural applications.
+                        </p>
+                        <p class="keywords">
+                            Keywords: Hybrid-rice, Phenotypic, Visualization, Data integration, Contrastive learning.
+                        </p>
+                    </details>
+                </div>
+            </article>
+
+            <article class="paper-container" data-categories="published" hidden>
+                <div class="image">
+                    <img loading="lazy" width="640" height="364" alt="TIDE few-shot object detection"
+                         src="src/images/figures/tide.png" data-gif="src/images/figures/tide.gif">
+                </div>
+                <div class="text">
+                    <h3>TIDE: Test-Time Few-Shot Object Detection</h3>
+                    <p class="authors">
+                        Weikai Li, Hongfeng Wei, Yanlai Wu, Jie Yang, <strong><u>Yudi Ruan</u></strong>, Yuan Li, Ying
+                        Tang
+                    </p>
+                    <p class="venue">IEEE Transactions on Systems, Man, and Cybernetics: Systems</p>
+                    <div class="paper-actions">
+                        <a href="https://doi.org/10.1109/TSMC.2024.3371699">DOI</a>
+                    </div>
+                    <details>
+                        <summary>Abstract</summary>
+                        <p>
+                            Few-shot object detection (FSOD) aims to extract semantic knowledge from limited object
+                            instances of novel categories within a target domain. Recent advances in FSOD focus on
+                            fine-tuning the base model based on a few objects via meta-learning or data augmentation.
+                            Despite their success, the majority of them are grounded with parametric readjustment to
+                            generalize on novel objects, which face considerable challenges in Industry 5.0, such as 1)
+                            a certain amount of fine-tuning time is required and 2) the parameters of the constructed
+                            model being unavailable due to the privilege protection, making the fine-tuning fail. Such
+                            constraints naturally limit its application in scenarios with real-time configuration
+                            requirements or within black-box settings. To tackle the challenges mentioned above, we
+                            formalize a novel FSOD task, referred to as test-time few-shot detection (TIDE), where the
+                            model is un-tuned in the configuration procedure. To that end, we introduce an asymmetric
+                            architecture for learning a support-instance-guided dynamic category classifier. Further, a
+                            cross-attention module and a multiscale resizer are provided to enhance the model
+                            performance. Experimental results on multiple FSOD platforms reveal that the proposed TIDE
+                            significantly outperforms existing contemporary methods.
+                        </p>
+                        <p class="keywords">Keywords: Cross Attention, Few-shot Detection, Test Time.</p>
+                    </details>
+                </div>
+            </article>
+
+            <article class="paper-container" data-categories="published" hidden>
+                <div class="image">
+                    <img loading="lazy" width="640" height="374" alt="Multiple connectome views from fMRI data"
+                         src="src/images/figures/toward.png" data-gif="src/images/figures/toward.gif">
+                </div>
+                <div class="text">
+                    <h3>Towards an accurate autism spectrum disorder diagnosis: multiple connectome views from fMRI data</h3>
+                    <p class="authors">
+                        Jie Yang*, Xiaowen Xu*, Mingxiang Sun*, <strong><u>Yudi Ruan</u></strong>, Chenhao Sun, Weikai
+                        Li, Xin Gao <br> <em>* Co-first authorship</em>
+                    </p>
+                    <p class="venue">Cerebral Cortex</p>
+                    <div class="paper-actions">
+                        <a href="https://doi.org/10.1093/cercor/bhad477">DOI</a>
+                    </div>
+                    <details>
+                        <summary>Abstract</summary>
+                        <p>
+                            Functional connectome has revealed remarkable potential in the diagnosis of neurological
+                            disorders, e.g. autism spectrum disorder. However, existing studies have primarily focused
+                            on a single connectivity pattern, such as full correlation, partial correlation, or
+                            causality. Such an approach fails in discovering the potential complementary topology
+                            information of FCNs at different connection patterns, resulting in lower diagnostic
+                            performance. Consequently, toward an accurate autism spectrum disorder diagnosis, a
+                            straight-forward ambition is to combine the multiple connectivity patterns for the
+                            diagnosis of neurological disorders. To this end, we conduct functional magnetic resonance
+                            imaging data to construct multiple brain networks with different connectivity patterns and
+                            employ kernel combination techniques to fuse information from different brain connectivity
+                            patterns for autism diagnosis. To verify the effectiveness of our approach, we assess the
+                            performance of the proposed method on the Autism Brain Imaging Data Exchange dataset for
+                            diagnosing autism spectrum disorder. The experimental findings demonstrate that our method
+                            achieves precise autism spectrum disorder diagnosis with exceptional accuracy (91.30%),
+                            sensitivity (91.48%), and specificity (91.11%).
+                        </p>
+                        <p class="keywords">
+                            Keywords: autism spectrum disorder; multi kernel learning; partial correlation; Pearson's
+                            correlation; Granger causality.
+                        </p>
+                    </details>
+                </div>
+            </article>
+
+            <article class="paper-container" data-categories="published" hidden>
+                <div class="image">
+                    <img loading="lazy" width="282" height="196" alt="Multipattern graph convolutional network"
+                         src="src/images/figures/MPGCN.png" data-gif="src/images/figures/MPGCN.gif">
+                </div>
+                <div class="text">
+                    <h3>Multipattern graph convolutional network-based autism spectrum disorder identification</h3>
+                    <p class="authors">
+                        Wenhao Zhou*, Mingxiang Sun*, Xiaowen Xu*, <strong><u>Yudi Ruan</u></strong>, Chenhao Sun,
+                        Weikai Li, Xin Gao <br> <em>* Co-first authorship</em>
+                    </p>
+                    <p class="venue">Cerebral Cortex</p>
+                    <div class="paper-actions">
+                        <a href="https://doi.org/10.1093/cercor/bhae064">DOI</a>
+                    </div>
+                    <details>
+                        <summary>Abstract</summary>
+                        <p>
+                            The early diagnosis of autism spectrum disorder (ASD) has been extensively facilitated
+                            through the utilization of resting-state fMRI (rs-fMRI). With rs-fMRI, the functional brain
+                            network (FBN) has gained much attention in diagnosing ASD. As a promising strategy, graph
+                            convolutional networks (GCN) provide an attractive approach to simultaneously extract FBN
+                            features and facilitate ASD identification, thus replacing the manual feature extraction
+                            from FBN. Previous GCN studies primarily emphasized the exploration of topological
+                            simultaneously connection weights of the estimated FBNs while only focusing on the single
+                            connection pattern. However, this approach fails to exploit the potential complementary
+                            information offered by different connection patterns of FBNs, thereby inherently limiting
+                            the performance. To enhance the diagnostic performance, we propose a multipattern graph
+                            convolution network (MPGCN) that integrates multiple connection patterns to improve the
+                            accuracy of ASD diagnosis. As an initial endeavor, we endeavored to integrate information
+                            from multiple connection patterns by incorporating multiple graph convolution modules. The
+                            effectiveness of the MPGCN approach is evaluated by analyzing rs-fMRI scans from a cohort
+                            of 92 subjects sourced from the publicly accessible Autism Brain Imaging Data Exchange
+                            database. Notably, the experiment demonstrates that our model achieves an accuracy of 91.1%
+                            and an area under ROC curve score of 0.9742.
+                        </p>
+                        <p class="keywords">
+                            Keywords: resting-state fMRI; autism spectrum disorder; multipattern; brain connectivity
+                            networks; graph convolution network.
+                        </p>
+                    </details>
+                </div>
+            </article>
+
+            <article class="paper-container" data-categories="published" hidden>
+                <div class="image">
+                    <img loading="lazy" width="640" height="428" alt="Few-shot segmentation"
+                         src="src/images/figures/FewSegment.png" data-gif="src/images/figures/FewSegment.gif">
+                </div>
+                <div class="text">
+                    <h3>Few-shot segmentation with duplex network and attention augmented module</h3>
+                    <p class="authors">Sifu Zeng, Jie Yang, Wang Luo, <strong><u>Yudi Ruan</u></strong></p>
+                    <p class="venue">Frontiers in Neurorobotics</p>
+                    <div class="paper-actions">
+                        <a href="https://doi.org/10.3389/fnbot.2023.1206189">DOI</a>
+                    </div>
+                    <details>
+                        <summary>Abstract</summary>
+                        <p>
+                            Establishing the relationship between a limited number of samples and segmented objects in
+                            diverse scenarios is the primary challenge in few-shot segmentation. However, many previous
+                            works overlooked the crucial support-query set interaction and the deeper information that
+                            needs to be explored. This oversight can lead to model failure when confronted with complex
+                            scenarios, such as ambiguous boundaries. To solve this problem, a duplex network that
+                            utilizes the suppression and focus concept is proposed to effectively suppress the
+                            background and focus on the foreground. Our network includes dynamic convolution to enhance
+                            the support-query interaction and a prototype match structure to fully extract information
+                            from support and query. The proposed model is called dynamic prototype mixture
+                            convolutional networks (DPMC). To minimize the impact of redundant information, we have
+                            incorporated a hybrid attentional module called double-layer attention augmented
+                            convolutional module (DAAConv) into DPMC. This module enables the network to concentrate
+                            more on foreground information. Our experiments on PASCAL-5i and COCO-20i datasets
+                            suggested that DPMC and DAAConv outperform traditional prototype-based methods by up to
+                            5–8% on average.
+                        </p>
+                        <p class="keywords">
+                            Keywords: few-shot segmentation, semantic segmentation, mixture models, duplex mode,
+                            attention module
+                        </p>
+                    </details>
+                </div>
+            </article>
+
+            <article class="paper-container" data-categories="published" hidden>
+                <div class="image">
+                    <img loading="lazy" width="616" height="226" alt="Intra- and inter-network connectivity"
+                         src="src/images/figures/AlteredASD.png" data-gif="src/images/figures/AlteredASD.gif">
+                </div>
+                <div class="text">
+                    <h3>Altered intra- and inter-network connectivity in autism spectrum disorder</h3>
+                    <p class="authors">
+                        Rui Zhou*, Chenhao Sun*, Mingxiang Sun*, <strong><u>Yudi Ruan</u></strong>, Weikai Li, Xin Gao
+                        <br> <em>* Co-first authorship</em>
+                    </p>
+                    <p class="venue">Aging</p>
+                    <div class="paper-actions">
+                        <a href="https://doi.org/10.18632/aging.205913">DOI</a>
+                    </div>
+                    <details>
+                        <summary>Abstract</summary>
+                        <p>
+                            A neurodevelopmental illness termed as the autism spectrum disorder (ASD) is described by
+                            social interaction impairments. Previous studies employing resting-state functional imaging
+                            (rs-fMRI) identified both hyperconnectivity and hypoconnectivity patterns in ASD people.
+                            However, specific patterns of connectivity within and between networks linked to ASD remain
+                            largely unexplored. Methods: We utilized a meticulously selected subset of high-quality
+                            data, comprising 45 individuals diagnosed with ASD and 47 HCs, obtained from the ABIDE
+                            dataset. The pre-processed rs-fMRI time series signals were partitioned into ninety regions
+                            of interest. We focused on eight intrinsic connectivity networks and further performed
+                            intra- and inter-network analysis. Finally, support vector machine was used to discriminate
+                            ASD from HC. Results: Through different sparsities, ASD exhibited significantly decreased
+                            intra-network connectivity within default mode network and dorsal attention network,
+                            increased connectivity between limbic network and subcortical network, and decreased
+                            connectivity between default mode network and limbic network. Using the classifier trained
+                            on altered intra- and inter-network connectivity, multivariate pattern analyses classified
+                            the ASD from HC with 71.74% accuracy, 70.21% specificity and 75.56% sensitivity in 10%
+                            sparsity of functional connectivity. Conclusions: ASD showed characteristic reorganization
+                            of the brain networks and this provided new insight into the underlying process of the
+                            functional connectome dysfunction in ASD.
+                        </p>
+                        <p class="keywords">
+                            Keywords: autism spectrum disorder, inter-network connectivity, intra-network connectivity,
+                            support vector machine, functional brain network
+                        </p>
+                    </details>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="wrap chapter" id="Projects">
+        <h2>Projects</h2>
+
+        <article class="paper-container" id="RealtimeAvatar">
+            <div class="image">
+                <video controls muted playsinline loop preload="none" width="1920" height="1080"
+                       poster="src/images/avatar-snow-poster.jpg" aria-label="Realtime digital human demo video">
+                    <source src="src/NMLabs-Avatar-Snow-16x9.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+            <div class="text">
+                <h3>Realtime Digital Human System</h3>
+                <p>
+                    This demo presents my recent exploration on realtime digital humans, including live interaction
+                    workflow design, visual consistency control, and practical deployment for product-level demos.
+                </p>
+                <ul class="project-points">
+                    <li>Low-latency interaction pipeline for realtime response</li>
+                    <li>Stable visual style and scene-level continuity</li>
+                    <li>Designed for real-world demos and fast iteration</li>
+                    <li>Realtime streaming at 30 FPS on a single NVIDIA L4 GPU with 72W power consumption</li>
+                </ul>
+            </div>
+        </article>
+
+        <article class="paper-container">
+            <div class="image">
+                <video controls muted playsinline loop preload="none" width="960" height="720"
+                       poster="src/images/bev-demo.jpg" aria-label="Multi-Camera BEV Perception demo">
+                    <source src="src/bev_demo_compressed.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+            <div class="text">
+                <h3>Multi-Camera BEV Perception System</h3>
+                <p class="venue">Bachelor Thesis</p>
+                <p>
+                    This is my bachelor's thesis project focusing on Bird's Eye View (BEV) perception using
+                    <strong>six synchronized cameras</strong>. The system performs multi-camera fusion to generate a
+                    unified BEV representation, enabling holistic understanding of the surrounding environment for
+                    autonomous driving applications.
+                </p>
+                <p>
+                    The implementation involves camera calibration, feature extraction, view transformation, and
+                    spatial fusion to construct accurate BEV features. This work demonstrates the potential of
+                    multi-view perception in complex traffic scenarios.
+                </p>
+                <p class="keywords">Keywords: BEV Perception, Multi-Camera Fusion, Autonomous Driving, Computer Vision</p>
+            </div>
+        </article>
+
+    </section>
+
+    <section class="wrap chapter" id="Awards">
+        <h2>Awards</h2>
+        <ul class="honors">
+            <li><span>2024</span>National Inspirational Scholarship</li>
+            <li><span>2023</span>National Undergraduate Scholarship</li>
+        </ul>
+        <details class="competitions">
+            <summary>Competition awards</summary>
+            <h3>International</h3>
+            <ul class="honors">
+                <li><span>Honorable Mention</span>Mathematical Contest in Modeling / Interdisciplinary Contest in Modeling (MCM/ICM)</li>
+            </ul>
+            <h3>National</h3>
+            <ul class="honors">
+                <li><span>1st prize</span>RAICOM Robotics Developer Competition (RAICOM) CAIR Engineering National Finals (2024)</li>
+                <li><span>1st prize</span>National College Business Elite Challenge National Finals (2024)</li>
+                <li><span>2nd prize</span>The 26th China Robotics and Artificial Intelligence Competition National Finals (2024)</li>
+                <li><span>3rd prize</span>The 8th 'Hangda Data Cup' National College Intelligent Transportation Innovation and Entrepreneurship Competition National Finals (2024)</li>
+            </ul>
+            <h3>Provincial</h3>
+            <ul class="honors">
+                <li><span>1st prize</span>National College Student Mathematical Modeling Competition (2023)</li>
+                <li><span>2nd prize</span>The 18th National College Student Intelligent Vehicle Competition, iFlytek Track (2023)</li>
+                <li><span>2nd prize</span>The 18th National College Student Intelligent Vehicle Competition, Baidu Track (2023)</li>
+                <li><span>2nd prize</span>The 16th China College Students Computer Design Competition (2023)</li>
+                <li><span>2nd prize</span>The 11th "Datang Cup" National College Student New Generation Information and Communication Technology Competition</li>
+                <li><span>2nd prize</span>China International University Student Innovation Competition (2024) Chongqing Division</li>
+                <li><span>3rd prize</span>China Software Cup University Student Software Design Competition (2023)</li>
+            </ul>
+            <img loading="lazy" src="src/images/highlights/1755944564768.png" width="1065" height="771" alt="Award certificates">
+        </details>
+    </section>
+
+    <section class="wrap chapter" id="PhotoWall">
+        <h2>Highlights</h2>
+        <div class="photo-grid">
+            <a href="src/images/highlights/微信图片_20250823170021.jpg"><img loading="lazy" width="640" height="480" src="src/images/highlights/微信图片_20250823170021.jpg" alt="Field robot demonstration in the lab"></a>
+            <a href="src/images/highlights/微信图片_20250823170855.jpg"><img loading="lazy" width="640" height="480" src="src/images/highlights/微信图片_20250823170855.jpg" alt="Agricultural robot in a rice field"></a>
+            <a href="src/images/highlights/微信图片_20250823170901.jpg"><img loading="lazy" width="640" height="480" src="src/images/highlights/微信图片_20250823170901.jpg" alt="Field test beside a rural road"></a>
+            <a href="src/images/highlights/微信图片_20250823170907.jpg"><img loading="lazy" width="640" height="480" src="src/images/highlights/微信图片_20250823170907.jpg" alt="Indoor robot test"></a>
+            <a href="src/images/highlights/微信图片_20250823170912.jpg"><img loading="lazy" width="640" height="480" src="src/images/highlights/微信图片_20250823170912.jpg" alt="On the steps in Zhejiang"></a>
+            <a href="src/images/highlights/微信图片_20250823170917.jpg"><img loading="lazy" width="640" height="480" src="src/images/highlights/微信图片_20250823170917.jpg" alt="Loading the robot into a truck"></a>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="wrap footer-inner">
+        <span>© 2026 Yudi Ruan</span>
+        <a href="#Top">Back to top ↑</a>
+    </div>
+</footer>
 </body>
 </html>
