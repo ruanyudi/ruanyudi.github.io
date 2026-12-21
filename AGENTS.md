@@ -6,10 +6,10 @@
 
 This is **Yudi Ruan's Personal Academic Homepage** (阮宇迪的个人学术主页), a static portfolio website showcasing research, projects, experience, and awards in AI, Vision-Language Models (VLM), Embodied AI, and RAG systems.
 
-The website is hosted on **GitHub Pages** with automated deployment to an **Aliyun (Alibaba Cloud)** server.
+The website is hosted on **GitHub Pages**, which publishes the site straight from the `main` branch.
 
 ### Key URLs
-- Live Site: https://ruanyudi.github.io (or custom domain via Aliyun)
+- Live Site: https://ruanyudi.github.io
 - Repository: GitHub repository with GitHub Pages enabled
 
 ## Technology Stack
@@ -31,12 +31,11 @@ The website is hosted on **GitHub Pages** with automated deployment to an **Aliy
 - **Playwright** (`>=1.40.0`) - Browser automation for PDF export
 - **WeasyPrint** (`>=60.0`) - Alternative HTML-to-PDF conversion
 - **PIL (Pillow)** - Image compression utilities
-- **socket** - TCP client for deployment signaling
+- **socket** - legacy manual deployment helper (`deploy_aliyun.py`, not used by CI)
 
-### Deployment & CI/CD
-- **GitHub Actions** - Automated deployment workflow
-- **GitHub Pages** - Static site hosting
-- **Aliyun Server** - Production deployment target
+### Deployment & Hosting
+- **GitHub Pages** - Static site hosting, updated automatically from `main`
+- No separate CI workflow is required
 
 ## Project Structure
 
@@ -64,11 +63,7 @@ ruanyudi.github.io/
 │   ├── matrix-wall.web.mp4       # Background video
 │   └── ryd_cv.pdf                # CV PDF
 │
-├── .github/
-│   └── workflows/
-│       └── aliyun-deploy.yml     # GitHub Actions deployment workflow
-│
-├── deploy_aliyun.py              # TCP client to trigger remote deployment
+├── deploy_aliyun.py              # Legacy manual deployment helper (not used by CI)
 ├── export_to_pdf.py              # PDF export using Playwright
 ├── export_to_pdf_weasyprint.py   # PDF export using WeasyPrint
 └── jpg_comp.py                   # Image compression utility
@@ -159,39 +154,18 @@ python jpg_comp.py
 ```
 Currently configured to compress a specific image. Modify the script to change target.
 
-### 3. Deployment Trigger
+### 3. Legacy Deployment Helper
 
 ```bash
 python deploy_aliyun.py --host <HOST> --port <PORT>
 ```
-Sends "Deploy!" command via TCP socket to trigger remote deployment on Aliyun server.
+Sends "Deploy!" over TCP. The former Aliyun GitHub Actions workflow has been removed, so this is no longer part of the normal deployment path.
 
 ## Deployment Process
 
-### Automated Deployment (GitHub Actions)
+The site is hosted on GitHub Pages. Commit your changes and push them to `main`; GitHub Pages rebuilds and publishes the site from that branch. No separate deployment workflow is needed.
 
-File: `.github/workflows/aliyun-deploy.yml`
-
-Triggered on: Push to `main` branch
-
-Steps:
-1. Checkout code
-2. Set up Python 3.10
-3. Install pip
-4. Send deploy command to Aliyun server using secrets:
-   - `secrets.ALIYUN_IP` - Server IP address
-   - `secrets.ALIYUN_PORT` - Deployment service port
-
-**Note:** The Aliyun server likely has a TCP listener that:
-- Receives the "Deploy!" command
-- Pulls latest code from GitHub
-- Updates the web server document root
-
-### Manual Deployment
-
-1. Push changes to `main` branch
-2. GitHub Actions will trigger automatically
-3. Or manually run `deploy_aliyun.py` with correct credentials
+The legacy `deploy_aliyun.py` helper is ignored by CI and is not required for publishing.
 
 ## Code Style Guidelines
 
@@ -254,19 +228,13 @@ Target browsers (based on CSS features used):
 
 ## Security Considerations
 
-1. **Secrets Management**
-   - `ALIYUN_IP` and `ALIYUN_PORT` are stored in GitHub Secrets
-   - Never commit credentials to repository
-
-2. **Content Security**
+1. **Content Security**
    - No CDN/webfont dependencies; fonts use the system font stack
    - No user input handling (static site)
    - No cookies or authentication
 
-3. **Deployment Security**
-   - TCP deployment socket should be firewalled
-   - Consider adding authentication to deploy command
-   - Monitor server logs for unauthorized deployment attempts
+2. **Secrets**
+   - Never commit credentials or deployment secrets to the repository
 
 ## Maintenance Notes
 
