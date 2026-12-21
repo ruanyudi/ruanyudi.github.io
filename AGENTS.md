@@ -30,8 +30,6 @@ The website is hosted on **GitHub Pages**, which publishes the site straight fro
 - **Python 3.10+** for utility scripts
 - **Playwright** (`>=1.40.0`) - Browser automation for PDF export
 - **WeasyPrint** (`>=60.0`) - Alternative HTML-to-PDF conversion
-- **PIL (Pillow)** - Image compression utilities
-- **socket** - legacy manual deployment helper (`deploy_aliyun.py`, not used by CI)
 
 ### Deployment & Hosting
 - **GitHub Pages** - Static site hosting, updated automatically from `main`
@@ -54,19 +52,16 @@ ruanyudi.github.io/
 │
 ├── src/
 │   ├── images/                   # Image assets
+│   │   ├── figures/              # Paper thumbnails and GIF demos
 │   │   ├── highlights/           # Photo wall images
 │   │   ├── profile.jpg           # Profile photo
-│   │   ├── cqjtu_logo.webp       # University logos
-│   │   ├── cortex_logo.png       # Company logos
-│   │   ├── *.gif                 # Project demo GIFs
-│   │   └── *.png                 # Project screenshots
-│   ├── matrix-wall.web.mp4       # Background video
+│   │   └── *.png                 # Organisation logos and other image assets
+│   ├── NMLabs-Avatar-Snow-16x9.mp4
+│   ├── bev_demo_compressed.mp4
 │   └── ryd_cv.pdf                # CV PDF
 │
-├── deploy_aliyun.py              # Legacy manual deployment helper (not used by CI)
 ├── export_to_pdf.py              # PDF export using Playwright
-├── export_to_pdf_weasyprint.py   # PDF export using WeasyPrint
-└── jpg_comp.py                   # Image compression utility
+└── export_to_pdf_weasyprint.py   # PDF export using WeasyPrint
 ```
 
 ## Main Content Sections (index.html)
@@ -147,25 +142,10 @@ Both scripts:
 - Format: A4 with 20mm/15mm margins
 - Use the print rules in `css/style.css` (hides header, footer and filters)
 
-### 2. Image Compression
-
-```bash
-python jpg_comp.py
-```
-Currently configured to compress a specific image. Modify the script to change target.
-
-### 3. Legacy Deployment Helper
-
-```bash
-python deploy_aliyun.py --host <HOST> --port <PORT>
-```
-Sends "Deploy!" over TCP. The former Aliyun GitHub Actions workflow has been removed, so this is no longer part of the normal deployment path.
-
 ## Deployment Process
 
 The site is hosted on GitHub Pages. Commit your changes and push them to `main`; GitHub Pages rebuilds and publishes the site from that branch. No separate deployment workflow is needed.
 
-The legacy `deploy_aliyun.py` helper is ignored by CI and is not required for publishing.
 
 ## Code Style Guidelines
 
@@ -253,9 +233,8 @@ Target browsers (based on CSS features used):
 4. Optimize GIFs for web (max ~500KB recommended)
 
 ### Image Optimization
-- Use WebP format where possible (e.g., `cqjtu_logo.webp`)
+- Use WebP format where possible
 - Keep GIFs under 1MB for performance
-- Use `jpg_comp.py` for batch compression if needed
 
 ### Photo Wall Updates
 - Add new images to `src/images/highlights/`
