@@ -24,12 +24,7 @@ The website is hosted on **GitHub Pages**, which publishes the site straight fro
 - **JavaScript (Vanilla)** - No frameworks, native browser APIs only
   - Publication filtering by category
   - Opt-in GIF playback (static PNGs by default)
-  - `beforeprint` handling so collapsed details are included in PDF export
-
-### Backend/Utilities (Python)
-- **Python 3.10+** for utility scripts
-- **Playwright** (`>=1.40.0`) - Browser automation for PDF export
-- **WeasyPrint** (`>=60.0`) - Alternative HTML-to-PDF conversion
+  - `beforeprint` handling so collapsed details are included in printed output
 
 ### Deployment & Hosting
 - **GitHub Pages** - Static site hosting, updated automatically from `main`
@@ -42,7 +37,6 @@ ruanyudi.github.io/
 ├── index.html                    # Main homepage content
 ├── main.html                     # Redirect to index.html for old links/bookmarks
 ├── README.md                     # (Currently empty)
-├── requirements.txt              # Python dependencies
 │
 ├── css/
 │   └── style.css                 # Single responsive stylesheet (all screen sizes)
@@ -59,9 +53,6 @@ ruanyudi.github.io/
 │   ├── NMLabs-Avatar-Snow-16x9.mp4
 │   ├── bev_demo_compressed.mp4
 │   └── ryd_cv.pdf                # CV PDF
-│
-├── export_to_pdf.py              # PDF export using Playwright
-└── export_to_pdf_weasyprint.py   # PDF export using WeasyPrint
 ```
 
 ## Main Content Sections (index.html)
@@ -113,35 +104,6 @@ npx http-server -p 8000
 
 Then open http://localhost:8000
 
-### Installing Python Dependencies
-
-```bash
-pip install -r requirements.txt
-# Additionally for Playwright:
-playwright install chromium
-```
-
-## Utility Scripts
-
-### 1. Export to PDF
-
-**Primary method (Playwright):**
-```bash
-python export_to_pdf.py
-```
-Generates `portfolio.pdf` from `index.html` using headless Chromium.
-
-**Alternative method (WeasyPrint):**
-```bash
-python export_to_pdf_weasyprint.py
-```
-Pure Python implementation, no browser required.
-
-Both scripts:
-- Output: `portfolio.pdf` in project root
-- Format: A4 with 20mm/15mm margins
-- Use the print rules in `css/style.css` (hides header, footer and filters)
-
 ## Deployment Process
 
 The site is hosted on GitHub Pages. Commit your changes and push them to `main`; GitHub Pages rebuilds and publishes the site from that branch. No separate deployment workflow is needed.
@@ -165,12 +127,6 @@ The site is hosted on GitHub Pages. Commit your changes and push them to `main`;
 - Keep interactions in `js/site.js`; do not reintroduce bandwidth or version logic
 - Comments in Chinese (as per existing code style)
 
-### Python
-- Docstrings in Chinese describing script purpose
-- Type hints encouraged but not strictly enforced
-- Use `pathlib.Path` for file operations
-- Async/await for Playwright operations
-
 ## Testing Instructions
 
 ### Manual Testing Checklist
@@ -191,11 +147,6 @@ The site is hosted on GitHub Pages. Commit your changes and push them to `main`;
 4. **Interactions**
    - Open an Abstract detail
    - Click Play GIF on a thumbnail and confirm the animation loads
-
-5. **PDF Export**
-   - Verify both export scripts work
-   - Check PDF formatting matches web view
-   - Confirm images load correctly in PDF
 
 ### Browser Compatibility
 
@@ -242,12 +193,6 @@ Target browsers (based on CSS features used):
 - Images are displayed in a 4:3 crop via `object-fit: cover`
 
 ## Dependencies
-
-### Python Packages
-```
-playwright>=1.40.0    # Browser automation for PDF export
-weasyprint>=60.0      # HTML-to-PDF conversion (alternative)
-```
 
 ### External Resources (CDN)
 - None; the page uses a system font stack and local assets
