@@ -68,6 +68,35 @@
         img.parentElement.appendChild(button);
     });
 
+    // Keep showcase audio focused on one character at a time.
+    var showcaseVideos = Array.prototype.slice.call(
+        document.querySelectorAll('.showcase-video')
+    );
+    showcaseVideos.forEach(function (video) {
+        video.addEventListener('play', function () {
+            showcaseVideos.forEach(function (other) {
+                if (other !== video) other.pause();
+            });
+        });
+    });
+
+    document.querySelectorAll('.showcase-play').forEach(function (button) {
+        var video = button.parentElement.querySelector('.showcase-video');
+        button.addEventListener('click', function () {
+            button.hidden = true;
+            var playback = video.play();
+            if (playback) {
+                playback.catch(function () {
+                    button.hidden = false;
+                });
+            }
+        });
+        video.addEventListener('ended', function () {
+            button.hidden = false;
+            button.setAttribute('aria-label', button.getAttribute('aria-label').replace(/^Play/, 'Replay'));
+        });
+    });
+
     // Printing should include abstracts and other collapsed details.
     var closedDetails = [];
     window.addEventListener('beforeprint', function () {
